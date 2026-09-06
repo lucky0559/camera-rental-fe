@@ -1,0 +1,32 @@
+{
+  "name": "camera-rental-fe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Camera Rental storefront and admin web client",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "npm run typecheck",
+    "test": "node --test",
+    "api:generate": "node scripts/generate-api-client.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^15.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.8.2"
+  }
+}

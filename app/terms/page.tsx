@@ -1,0 +1,5 @@
+import { SiteFrame } from "../components/site-chrome";
+
+export default function TermsPage() {
+  return <SiteFrame><article className="prose"><h1>Rental terms</h1><p>These starter terms describe the request-based booking flow. Confirm the final deposit, cancellation, and pickup policy before launch.</p><h2>Requests and confirmation</h2><p>A submitted request is not a reservation. Staff review dates and equipment, then send an approval or a customer-safe reason for rejection.</p><h2>Care and return</h2><p>Equipment must be returned by the agreed end date in the condition recorded at pickup. Contact the team immediately if a delay or damage is likely.</p><h2>Changes and cancellation</h2><p>Contact us as soon as plans change. Approved requests can be cancelled before pickup subject to the final policy shown in the confirmation email.</p><h2>Questions</h2><p>Write to <a href="mailto:hello@example.com">hello@example.com</a> for the current policy and pickup instructions.</p></article></SiteFrame>;
+}

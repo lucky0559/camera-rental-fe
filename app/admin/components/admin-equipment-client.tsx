@@ -1,0 +1,14 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { adminEquipment, adminTransition, ApiError, formatDailyRate } from "../../../lib/api";
+
+export default function AdminEquipmentClient() {
+  const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
+  const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState("");
+  const load = useCallback(async () => { const csrf = sessionStorage.getItem("camera-rental-csrf"); if (!csrf) { window.location.href = "/admin/login"; return; } try { setRows((await adminEquipment(csrf)).data); setError(""); } catch (requestError) { if (requestError instanceof ApiError && requestError.status === 401) window.location.href = "/admin/login"; else setError("Equipment inventory is unavailable."); } }, []);
+  useEffect(() => { void load(); }, [load]);
+  async function transition(id: string, action: "publish" | "unpublish" | "archive") { const csrf = sessionStorage.getItem("camera-rental-csrf"); if (!csrf) return; setBusyId(id); try { await adminTransition(`/admin/equipment/${id}/${action}`, csrf); await load(); } catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : "Could not update this item."); } finally { setBusyId(""); } }
+  return <><div className="admin-toolbar"><a className="button button-primary" href="/admin/equipment/new">Add equipment</a><button className="button button-secondary" type="button" onClick={() => void load()}>Refresh</button></div>{error ? <div className="notice" role="alert"><strong>{error}</strong></div> : null}<div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Item</th><th>Inventory</th><th>Rate</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{rows.length ? rows.map((row) => { const id = String(row.id); const itemStatus = String(row.status); return <tr key={id}><td><a className="table-link" href={`/admin/equipment/${encodeURIComponent(id)}`}><strong>{String(row.name)}</strong></a><small className="table-secondary">{String(row.brand)} · {String(row.model)}</small></td><td>{String(row.inventoryCode)}</td><td>{formatDailyRate(Number(row.dailyRateMinor), String(row.currency))}</td><td><span className="status-chip">{itemStatus}</span></td><td className="table-actions">{itemStatus === "DRAFT" ? <button className="text-button" type="button" disabled={busyId === id} onClick={() => void transition(id, "publish")}>Publish</button> : null}{itemStatus === "ACTIVE" ? <button className="text-button" type="button" disabled={busyId === id} onClick={() => void transition(id, "unpublish")}>Unpublish</button> : null}{itemStatus !== "RETIRED" ? <button className="text-button danger" type="button" disabled={busyId === id} onClick={() => void transition(id, "archive")}>Archive</button> : null}</td></tr>; }) : <tr><td colSpan={5}><span className="empty-table">No equipment records.</span></td></tr>}</tbody></table></div></>;
+}

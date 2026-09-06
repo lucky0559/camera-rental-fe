@@ -1,0 +1,12 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { adminInquiries, adminUpdate, ApiError } from "../../../lib/api";
+
+export default function AdminInquiriesClient() {
+  const [rows, setRows] = useState<Array<Record<string, unknown>>>([]); const [error, setError] = useState(""); const [busyId, setBusyId] = useState("");
+  const load = useCallback(async () => { const csrf = sessionStorage.getItem("camera-rental-csrf"); if (!csrf) { window.location.href = "/admin/login"; return; } try { setRows((await adminInquiries(csrf)).data); setError(""); } catch (requestError) { if (requestError instanceof ApiError && requestError.status === 401) window.location.href = "/admin/login"; else setError("Inquiries are unavailable."); } }, []);
+  useEffect(() => { void load(); }, [load]);
+  async function resolve(id: string, version: number) { const csrf = sessionStorage.getItem("camera-rental-csrf"); if (!csrf) return; setBusyId(id); try { await adminUpdate(`/admin/inquiries/${id}`, csrf, { status: "RESOLVED", version }); await load(); } catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : "Could not resolve this inquiry."); } finally { setBusyId(""); } }
+  return <><div className="admin-toolbar"><button className="button button-secondary" type="button" onClick={() => void load()}>Refresh</button></div>{error ? <div className="notice" role="alert"><strong>{error}</strong></div> : null}<div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Reference</th><th>From</th><th>Subject</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{rows.length ? rows.map((row) => { const id = String(row.id); const status = String(row.status); return <tr key={id}><td>{String(row.referenceCode)}</td><td><strong>{String(row.name)}</strong><small className="table-secondary">{String(row.email)}</small></td><td><a href={`/admin/inquiries/${id}`}>{String(row.subject)}</a><small className="table-secondary">{String(row.message).slice(0, 90)}</small></td><td><span className="status-chip">{status}</span></td><td>{status !== "RESOLVED" ? <button className="text-button" type="button" disabled={busyId === id} onClick={() => void resolve(id, Number(row.version))}>Resolve</button> : null}</td></tr>; }) : <tr><td colSpan={5}><span className="empty-table">No inquiries.</span></td></tr>}</tbody></table></div></>;
+}
