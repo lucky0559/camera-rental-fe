@@ -188,6 +188,8 @@ export interface PresignedImageUpload {
   uploadUrl: string;
   expiresInSeconds: number;
   contentType: string;
+  uploadMethod?: "PUT" | "POST";
+  uploadFields?: Record<string, string>;
 }
 
 export async function adminPresignImage(csrfToken: string, equipmentId: string, contentType: string): Promise<PresignedImageUpload> {
@@ -196,6 +198,30 @@ export async function adminPresignImage(csrfToken: string, equipmentId: string, 
 }
 
 export async function adminUploadImage(csrfToken: string, upload: PresignedImageUpload, file: File): Promise<void> {
+  if (upload.uploadMethod === "POST") {
+    const form = new FormData();
+    for (const [name, value] of Object.entries(upload.uploadFields ?? {})) form.append(name, value);
+    form.append("file", file);
+    const response = await fetch(upload.uploadUrl, { method: "POST", body: form, credentials: "omit" });
+    if (!response.ok) {
+      let message = `Image upload failed (${response.status}).`;
+      try {
+        const payload = await response.json() as { error?: { message?: string } };
+        if (payload.error?.message) message = payload.error.message;
+      } catch { /* empty error body */ }
+      throw new ApiError(response.status, { error: { message } });
+    }
+    let payload: { public_id?: string };
+    try {
+      payload = await response.json() as { public_id?: string };
+    } catch {
+      throw new ApiError(502, { error: { message: "The storage provider returned an invalid upload response." } });
+    }
+    if (payload.public_id !== upload.storageKey) {
+      throw new ApiError(502, { error: { message: "The storage provider returned an unexpected image key." } });
+    }
+    return;
+  }
   const uploadOrigin = new URL(upload.uploadUrl, window.location.origin).origin;
   const apiOrigin = new URL(apiBaseUrl).origin;
   const sameOrigin = uploadOrigin === apiOrigin;

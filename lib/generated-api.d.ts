@@ -1146,7 +1146,7 @@ export interface paths {
         get?: never;
         /**
          * Complete a local development image upload
-         * @description Only the local storage provider accepts this API upload. S3 clients upload directly to the presigned URL.
+         * @description Only the local storage provider accepts this API upload. Cloudinary and legacy S3 clients upload directly to the provider URL returned by presign.
          */
         put: {
             parameters: {
@@ -2687,6 +2687,11 @@ export interface components {
                 expiresInSeconds: number;
                 /** @enum {string} */
                 contentType: "image/jpeg" | "image/png" | "image/webp";
+                /** @enum {string} */
+                uploadMethod?: "PUT" | "POST";
+                uploadFields?: {
+                    [key: string]: string;
+                };
             };
         };
         RegisterImageRequest: {

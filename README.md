@@ -4,9 +4,10 @@ Next.js public storefront and admin operations client for the camera-rental appl
 
 ## Local setup
 
-Install Node.js 20.9+ and pnpm 9+, then run:
+Install Node.js 20.9+ and enable Corepack; the repository pins pnpm 9.15.5:
 
 ```bash
+corepack enable
 cp .env.example .env.local
 pnpm install
 pnpm run api:generate
